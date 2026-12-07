@@ -7,6 +7,11 @@ import axios from 'axios'
 import risePlugin from './plugins/rise'
 import { enableMeasurement, readStoredConsent } from './consent/googleConsent'
 import { formatMoney } from './utils/money'
+import { applyStayFromSearch } from './region/stay'
+
+applyStayFromSearch(window.location.search, (value) => {
+  document.cookie = value
+})
 
 if (readStoredConsent() === 'granted') {
   enableMeasurement()

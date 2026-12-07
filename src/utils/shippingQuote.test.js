@@ -2,31 +2,34 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { normalizeShippingList, quoteFromPayload } from './shippingQuote.js'
 
-test('a numeric amount is a quote, including zero', () => {
-  assert.deepEqual(quoteFromPayload({ country_code: 'de', amount: 1800 }), {
+test('a numeric amount with available true is a quote, including zero', () => {
+  assert.deepEqual(quoteFromPayload({ country_code: 'de', amount: 1800, available: true, estimated_days: 12 }), {
     status: 'quoted',
     amount: 1800,
     countryCode: 'DE',
+    estimatedDays: 12,
     message: null,
   })
-  assert.equal(quoteFromPayload({ country_code: 'FR', amount: 0 }).status, 'quoted')
-  assert.equal(quoteFromPayload({ country_code: 'FR', amount: 0 }).amount, 0)
+  const zero = quoteFromPayload({ country_code: 'FR', amount: 0, available: true })
+  assert.equal(zero.status, 'quoted')
+  assert.equal(zero.amount, 0)
+  assert.equal(zero.estimatedDays, null)
 })
 
-test('null amount is unavailable, not free', () => {
-  const quote = quoteFromPayload({
+test('null amount or available false stops the order', () => {
+  const missing = quoteFromPayload({
     country_code: 'DE',
     country_name: 'ドイツ',
     amount: null,
+    available: false,
   })
-  assert.equal(quote.status, 'unavailable')
-  assert.equal(quote.amount, null)
-})
+  assert.equal(missing.status, 'unavailable')
+  assert.equal(missing.amount, null)
+  assert.equal(missing.message, 'Not shipping to this country yet')
 
-test('an unavailable flag wins over an amount', () => {
-  const quote = quoteFromPayload({ country_code: 'DE', amount: 1000, unavailable: true })
-  assert.equal(quote.status, 'unavailable')
-  assert.equal(quote.amount, null)
+  const closed = quoteFromPayload({ country_code: 'DE', amount: 1000, available: false })
+  assert.equal(closed.status, 'unavailable')
+  assert.equal(closed.amount, null)
 })
 
 test('the list keeps only rows with a country code and English names', () => {

@@ -37,7 +37,6 @@ Copy `.env.example` to `.env.local`.
 | `VITE_API_BASE_URL` | Axios base URL. Set on Render to the ShopWorks origin (for example `https://shopworks.onrender.com`). Leave unset locally so requests stay on `/api` and the proxy is used. |
 | `VITE_GA_MEASUREMENT_ID` | Optional. Defaults to `G-8108T1M9BS`. Loaded only after cookie consent. |
 | `VITE_GOOGLE_ADS_ID` | Optional. Defaults to `AW-18390381994`. Loaded only after cookie consent. |
-| `VITE_OVERSEAS_CHECKOUT_ENABLED` | Set to `true` only when ShopWorks charges the country shipping rate. Unset or any other value keeps checkout closed, even if a rate exists. |
 
 ## Routes
 
@@ -63,9 +62,9 @@ Prices and Stripe charges are **Japanese yen (JPY)**. ShopWorks creates Checkout
 
 ## Shipping
 
-Checkout quotes `GET /api/overseas_shipping?country_code=` and lists `GET /api/overseas_shippings`. A missing amount is “not available”, never “Free”. Free is shown only when the amount is 0. Placing an order also requires `VITE_OVERSEAS_CHECKOUT_ENABLED=true`.
+Checkout quotes `GET /api/overseas_shipping?country_code=`. The response is `{ country_code, amount, available, estimated_days? }`. `amount` is yen from the shop. `amount: null` or `available: false` shows “Not shipping to this country yet” and blocks the order. The storefront does not label shipping as free. The order posts `country_code` and `shipping_amount`.
 
-ShopWorks checkout still prices shipping from Japanese prefectures and rejects a `shipping_fee` that does not match that calculation. Until that changes, a real overseas rate cannot be charged. See the launch notes in the pull request.
+ShopWorks still has to charge that `shipping_amount` instead of the Japanese prefecture fee. Until that API change is deployed, a non-zero rate is refused by the current checkout.
 
 ## Render
 

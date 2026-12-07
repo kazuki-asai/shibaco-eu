@@ -28,9 +28,11 @@
         <span>Shipping</span>
         <span class="shipping-cell">
           <template v-if="shippingStatus === 'loading'">Calculating…</template>
-          <template v-else-if="shippingStatus === 'quoted' && shippingAmount === 0">Free</template>
-          <template v-else-if="shippingStatus === 'quoted'">{{ $money(shippingAmount) }}</template>
-          <template v-else-if="shippingStatus === 'unavailable'">Not available</template>
+          <template v-else-if="shippingStatus === 'quoted'">
+            {{ $money(shippingAmount) }}
+            <span v-if="estimatedDays" class="shipping-days"> · about {{ estimatedDays }} days</span>
+          </template>
+          <template v-else-if="shippingStatus === 'unavailable'">{{ shippingError || 'Not shipping to this country yet' }}</template>
           <template v-else-if="shippingStatus === 'error'"><span class="shipping-error">{{ shippingError }}</span></template>
           <template v-else>Select a country</template>
         </span>
@@ -39,7 +41,7 @@
         <span>Total</span>
         <span>{{ grandTotal == null ? '—' : $money(grandTotal) }}</span>
       </div>
-      <p class="shipping-note">{{ currencyNotice }} Shipping is added only when the shop has a rate for your country.</p>
+      <p class="shipping-note">{{ currencyNotice }} Shipping is added for your country. It is not included in the product price.</p>
     </div>
   </div>
 </template>
@@ -55,6 +57,7 @@ export default {
     shippingStatus: { type: String, default: 'idle' },
     shippingAmount: { type: Number, default: null },
     shippingError: { type: String, default: null },
+    estimatedDays: { type: Number, default: null },
   },
   setup() {
     return { currencyNotice }
@@ -185,6 +188,11 @@ export default {
   color: #c00;
   font-size: 0.78rem;
   font-weight: 400;
+}
+
+.shipping-days {
+  font-weight: 400;
+  color: #666;
 }
 
 .shipping-note {

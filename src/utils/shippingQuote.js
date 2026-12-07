@@ -1,13 +1,14 @@
 import { countryName } from '../config/shippingCountries.js'
 
+/** Shown when ShopWorks has no rate, or available is false. Not a free-shipping offer. */
+export const NOT_SHIPPING_MESSAGE = 'Not shipping to this country yet'
+
 /**
- * ShopWorks overseas shipping:
- * - GET /api/overseas_shippings → [{ country_code, country_name, amount }]
- * - GET /api/overseas_shipping?country_code= → { country_code, country_name, amount }
- *
- * `amount: null` means the shop has not set a rate (not free).
- * There is no `unavailable` flag on this resource today; if one is added, honour it.
- * Amount 0 is the only case that may be shown as free.
+ * ShopWorks overseas quote.
+ * GET /api/overseas_shipping?country_code=XX
+ *   { country_code, amount, available, estimated_days? }
+ * amount is an integer yen value from the shop. This file never invents one.
+ * amount null, or available false, means the country cannot be ordered.
  */
 export function parseAmount(value) {
   if (value == null || value === '') return null
@@ -16,12 +17,21 @@ export function parseAmount(value) {
   return Math.round(n)
 }
 
+function parseEstimatedDays(payload) {
+  const raw = payload?.estimated_days ?? payload?.estimatedDays
+  if (raw == null || raw === '') return null
+  const n = Number(raw)
+  if (!Number.isInteger(n) || n <= 0) return null
+  return n
+}
+
 export function quoteFromPayload(payload) {
   if (!payload || typeof payload !== 'object') {
     return {
       status: 'error',
       amount: null,
       countryCode: '',
+      estimatedDays: null,
       message: 'Could not retrieve shipping cost.',
     }
   }
@@ -29,15 +39,16 @@ export function quoteFromPayload(payload) {
   const countryCode = String(payload.country_code ?? payload.countryCode ?? '')
     .trim()
     .toUpperCase()
-  const flaggedUnavailable = payload.unavailable === true || payload.available === false
-  const amount = parseAmount(payload.amount ?? payload.shipping_fee ?? payload.fee)
+  const amount = parseAmount(payload.amount ?? payload.shipping_amount ?? payload.shipping_fee ?? payload.fee)
+  const unavailable = payload.available === false || payload.unavailable === true || amount == null
 
-  if (flaggedUnavailable || amount == null) {
+  if (unavailable) {
     return {
       status: 'unavailable',
       amount: null,
       countryCode,
-      message: 'We cannot ship to this country yet.',
+      estimatedDays: null,
+      message: NOT_SHIPPING_MESSAGE,
     }
   }
 
@@ -45,6 +56,7 @@ export function quoteFromPayload(payload) {
     status: 'quoted',
     amount,
     countryCode,
+    estimatedDays: parseEstimatedDays(payload),
     message: null,
   }
 }

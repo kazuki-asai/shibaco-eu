@@ -21,6 +21,7 @@
       </nav>
 
       <div class="header-actions">
+        <a class="region-link" href="https://shiba-co.com/?stay=1">Japan site (shiba-co.com)</a>
         <RouterLink to="/cart" class="icon-btn cart-btn" aria-label="Cart">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
@@ -32,6 +33,7 @@
 
     <!-- モバイルメニュー -->
     <nav class="nav-mobile" :class="{ open: menuOpen }">
+      <a class="region-link region-link--mobile" href="https://shiba-co.com/?stay=1">Japan site (shiba-co.com)</a>
       <RouterLink
         v-for="cat in categories"
         :key="cat.id"
@@ -128,6 +130,31 @@ export default {
   align-items: center;
   gap: 4px;
   margin-left: auto;
+}
+
+.region-link {
+  margin-right: 8px;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: #4a4a4a;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+.region-link--mobile {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .header-actions .region-link {
+    display: none;
+  }
+
+  .region-link--mobile {
+    display: block;
+    margin: 4px 0 8px;
+  }
 }
 
 .icon-btn {

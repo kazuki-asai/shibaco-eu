@@ -24,6 +24,7 @@
           :shipping-status="shippingStatus"
           :shipping-amount="shippingAmount"
           :shipping-error="shippingError"
+          :estimated-days="estimatedDays"
         />
       </div>
     </div>
@@ -34,7 +35,6 @@
 import { computed, ref, watch } from 'vue'
 import axios from 'axios'
 import { shippingCountries } from '@/config/shippingCountries'
-import { OVERSEAS_CHECKOUT_ENABLED } from '@/config/store'
 import { useCart } from '@/composables/useCart'
 import { useCountryShipping } from '@/composables/useCountryShipping'
 import CheckoutForm from '@/components/checkout/CheckoutForm.vue'
@@ -49,8 +49,13 @@ export default {
     const submitting = ref(false)
     const errorMessage = ref(null)
     const countryOptions = shippingCountries()
-    const { status: shippingStatus, amount: shippingAmount, error: shippingError, load: loadShipping } =
-      useCountryShipping()
+    const {
+      status: shippingStatus,
+      amount: shippingAmount,
+      error: shippingError,
+      estimatedDays,
+      load: loadShipping,
+    } = useCountryShipping()
 
     const form = ref({
       lastName: '',
@@ -79,7 +84,6 @@ export default {
     })
 
     const submitBlockedMessage = computed(() => {
-      if (!OVERSEAS_CHECKOUT_ENABLED) return 'We are not taking online orders yet.'
       if (!form.value.countryCode) return 'Select a country to calculate shipping.'
       if (shippingStatus.value === 'loading') return 'Calculating shipping. Please wait a moment.'
       if (shippingStatus.value === 'unavailable') {
@@ -104,7 +108,6 @@ export default {
     )
 
     const submitOrder = async () => {
-      if (!OVERSEAS_CHECKOUT_ENABLED) return
       if (submitBlockedMessage.value || !selectedCountry.value) return
       if (shippingAmount.value == null) return
 
@@ -119,6 +122,9 @@ export default {
           country_code: selectedCountry.value.code,
           items: cart.value,
           total: grandTotal.value,
+          shipping_amount: shippingAmount.value,
+          // Same yen amount. The current ShopWorks checkout still compares
+          // shipping_fee with its prefecture calculation and must not drop it.
           shipping_fee: shippingAmount.value,
           duties_accepted: true,
           success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
@@ -149,6 +155,7 @@ export default {
       shippingStatus,
       shippingAmount,
       shippingError,
+      estimatedDays,
       submitBlockedMessage,
       form,
       submitting,
