@@ -1,7 +1,8 @@
 const KNOWN_MESSAGES = [
+  [/この国には配送できません/, 'Not shipping to this country yet.'],
   [
     /shipping_fee/,
-    'The shop could not confirm this shipping cost, so the order was not sent to payment.',
+    'The shipping cost does not match the shop’s calculation. Please choose the country again.',
   ],
   [/都道府県|配送できません/, 'We cannot ship to this address.'],
   [/country_code/, 'Please select a country.'],

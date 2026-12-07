@@ -30,6 +30,7 @@
           <ul>
             <li><RouterLink to="/brand-story">Brand story</RouterLink></li>
             <li><RouterLink to="/contact">Contact</RouterLink></li>
+            <li><a href="https://shiba-co.com/?stay=1">Japan site (shiba-co.com)</a></li>
           </ul>
         </div>
 

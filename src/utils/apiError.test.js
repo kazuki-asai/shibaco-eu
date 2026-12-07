@@ -2,10 +2,15 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { apiErrorMessage } from './apiError.js'
 
-test('maps the shipping fee mismatch and hides other Japanese text', () => {
+test('maps the shipping fee mismatch and a closed country', () => {
   const mismatch = { response: { data: { error: 'shipping_fee が送料の計算結果と一致しません' } } }
-  assert.match(apiErrorMessage(mismatch, 'fallback'), /could not confirm this shipping cost/i)
+  assert.match(apiErrorMessage(mismatch, 'fallback'), /does not match the shop/i)
 
+  const closed = { response: { data: { error: 'この国には配送できません' } } }
+  assert.equal(apiErrorMessage(closed, 'fallback'), 'Not shipping to this country yet.')
+})
+
+test('hides other Japanese text', () => {
   const other = { response: { data: { errors: ['メールアドレスは不正です'] } } }
   assert.equal(apiErrorMessage(other, 'Please try again.'), 'Please try again.')
 })

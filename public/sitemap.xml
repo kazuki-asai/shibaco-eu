@@ -1,48 +1,75 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://eu.shiba-co.com/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eu.shiba-co.com/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://shiba-co.com/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiba-co.com/"/>
+    <lastmod>2026-12-07</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://eu.shiba-co.com/products</loc>
-    <lastmod>2026-11-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eu.shiba-co.com/products"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://shiba-co.com/products"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiba-co.com/products"/>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://eu.shiba-co.com/brand-story</loc>
-    <lastmod>2026-11-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eu.shiba-co.com/brand-story"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://shiba-co.com/brand-story"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiba-co.com/brand-story"/>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://eu.shiba-co.com/shipping</loc>
-    <lastmod>2026-11-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eu.shiba-co.com/shipping"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://shiba-co.com/shipping"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiba-co.com/shipping"/>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://eu.shiba-co.com/returns</loc>
-    <lastmod>2026-11-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eu.shiba-co.com/returns"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://shiba-co.com/returns"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiba-co.com/returns"/>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://eu.shiba-co.com/faq</loc>
-    <lastmod>2026-11-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eu.shiba-co.com/faq"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://shiba-co.com/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiba-co.com/faq"/>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://eu.shiba-co.com/privacy-policy</loc>
-    <lastmod>2026-11-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eu.shiba-co.com/privacy-policy"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://shiba-co.com/privacy-policy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiba-co.com/privacy-policy"/>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://eu.shiba-co.com/legal</loc>
-    <lastmod>2026-11-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eu.shiba-co.com/legal"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://shiba-co.com/legal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiba-co.com/legal"/>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://eu.shiba-co.com/contact</loc>
-    <lastmod>2026-11-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eu.shiba-co.com/contact"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://shiba-co.com/contact"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiba-co.com/contact"/>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
   </url>
 </urlset>
