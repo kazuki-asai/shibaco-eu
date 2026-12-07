@@ -18,9 +18,12 @@ test('buildCheckoutCustomer keeps the country readable in the joined address', (
     { code: 'DE', name: 'Germany' },
   )
 
-  assert.equal(customer.countryCode, 'DE')
+  assert.equal(customer.prefecture, 'Germany, ')
+  assert.equal(customer.address1, 'Torstrasse 1, Berlin, 10115, ')
+  assert.equal(customer.address2, 'c/o Müller')
   assert.equal(
     `${customer.prefecture}${customer.address1}${customer.address2}`,
     'Germany, Torstrasse 1, Berlin, 10115, c/o Müller',
   )
+  assert.equal('countryCode' in customer, false)
 })

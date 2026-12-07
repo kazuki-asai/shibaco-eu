@@ -62,9 +62,7 @@ Prices and Stripe charges are **Japanese yen (JPY)**. ShopWorks creates Checkout
 
 ## Shipping
 
-Checkout quotes `GET /api/overseas_shipping?country_code=`. The response is `{ country_code, amount, available, estimated_days? }`. `amount` is yen from the shop. `amount: null` or `available: false` shows “Not shipping to this country yet” and blocks the order. The storefront does not label shipping as free. The order posts `country_code` and `shipping_amount`.
-
-ShopWorks still has to charge that `shipping_amount` instead of the Japanese prefecture fee. Until that API change is deployed, a non-zero rate is refused by the current checkout.
+Checkout loads shippable countries from `GET /api/overseas_shippings` and quotes `GET /api/overseas_shipping?country_code=`. A country can be ordered only when `available` is true and `amount` is an integer of yen, including 0 (free shipping). `amount: null` blocks the order. The order posts `country_code` and `shipping_fee`. ShopWorks recalculates that fee and returns 400 when it does not match.
 
 ## Render
 

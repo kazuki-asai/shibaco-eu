@@ -32,17 +32,19 @@ test('null amount or available false stops the order', () => {
   assert.equal(closed.amount, null)
 })
 
-test('the list keeps only rows with a country code and English names', () => {
+test('the list keeps the API country-code order and English names', () => {
   const rows = normalizeShippingList([
-    { country_code: 'DE', country_name: 'ドイツ', amount: 2000 },
-    { country_name: 'フランス', amount: 1000 },
-    { country_code: 'AT', country_name: 'オーストリア', amount: null },
+    { country_code: 'DE', country_name: 'ドイツ', amount: 2000, available: true },
+    { country_code: 'FR', country_name: 'フランス', amount: 0, available: true },
+    { country_name: 'オーストリア', amount: 1000, available: true },
+    { country_code: 'AT', country_name: 'オーストリア', amount: null, available: false },
   ])
   assert.deepEqual(
-    rows.map((row) => [row.countryCode, row.countryName, row.status]),
+    rows.map((row) => [row.countryCode, row.countryName, row.status, row.amount]),
     [
-      ['AT', 'Austria', 'unavailable'],
-      ['DE', 'Germany', 'quoted'],
+      ['DE', 'Germany', 'quoted', 2000],
+      ['FR', 'France', 'quoted', 0],
+      ['AT', 'Austria', 'unavailable', null],
     ],
   )
 })

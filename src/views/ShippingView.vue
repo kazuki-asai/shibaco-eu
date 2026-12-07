@@ -41,7 +41,8 @@
                   <tr v-for="item in shippingList" :key="item.countryCode">
                     <td>{{ item.countryName }}</td>
                     <td>
-                      <span v-if="item.status === 'quoted'">{{ $money(item.amount) }}</span>
+                      <span v-if="item.status === 'quoted' && item.amount === 0">Free</span>
+                      <span v-else-if="item.status === 'quoted'">{{ $money(item.amount) }}</span>
                       <span v-else>Not shipping to this country yet</span>
                     </td>
                   </tr>

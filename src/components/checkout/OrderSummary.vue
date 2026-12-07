@@ -28,6 +28,10 @@
         <span>Shipping</span>
         <span class="shipping-cell">
           <template v-if="shippingStatus === 'loading'">Calculating…</template>
+          <template v-else-if="shippingStatus === 'quoted' && shippingAmount === 0">
+            Free
+            <span v-if="estimatedDays" class="shipping-days"> · about {{ estimatedDays }} days</span>
+          </template>
           <template v-else-if="shippingStatus === 'quoted'">
             {{ $money(shippingAmount) }}
             <span v-if="estimatedDays" class="shipping-days"> · about {{ estimatedDays }} days</span>

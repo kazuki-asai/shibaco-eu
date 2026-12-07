@@ -1,20 +1,21 @@
 import { countryName } from '../config/shippingCountries.js'
 
-/** Shown when ShopWorks has no rate, or available is false. Not a free-shipping offer. */
+/** Shown when ShopWorks cannot ship. amount null is not free shipping. */
 export const NOT_SHIPPING_MESSAGE = 'Not shipping to this country yet'
 
 /**
- * ShopWorks overseas quote.
+ * ShopWorks overseas quote (PR #369).
  * GET /api/overseas_shipping?country_code=XX
- *   { country_code, amount, available, estimated_days? }
- * amount is an integer yen value from the shop. This file never invents one.
- * amount null, or available false, means the country cannot be ordered.
+ *   { country_code, country_name, amount, available, estimated_days }
+ * A country can be ordered only when available is true and amount is an integer >= 0.
+ * amount 0 with available true is free shipping. amount null is not.
  */
 export function parseAmount(value) {
   if (value == null || value === '') return null
+  if (typeof value === 'string' && !/^\d+$/.test(value.trim())) return null
   const n = Number(value)
-  if (!Number.isFinite(n) || n < 0) return null
-  return Math.round(n)
+  if (!Number.isInteger(n) || n < 0) return null
+  return n
 }
 
 function parseEstimatedDays(payload) {
@@ -39,10 +40,10 @@ export function quoteFromPayload(payload) {
   const countryCode = String(payload.country_code ?? payload.countryCode ?? '')
     .trim()
     .toUpperCase()
-  const amount = parseAmount(payload.amount ?? payload.shipping_amount ?? payload.shipping_fee ?? payload.fee)
-  const unavailable = payload.available === false || payload.unavailable === true || amount == null
+  const amount = parseAmount(payload.amount)
+  const shippable = payload.available === true && amount != null
 
-  if (unavailable) {
+  if (!shippable) {
     return {
       status: 'unavailable',
       amount: null,
@@ -80,5 +81,4 @@ export function normalizeShippingList(data) {
       }
     })
     .filter(Boolean)
-    .sort((a, b) => a.countryName.localeCompare(b.countryName, 'en'))
 }
