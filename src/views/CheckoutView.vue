@@ -14,6 +14,8 @@
           :submitting="submitting"
           :error-message="errorMessage"
           :country-options="countryOptions"
+          :countries-loading="countriesLoading"
+          :countries-error="countriesError"
           :submit-blocked-message="submitBlockedMessage"
           @submit="submitOrder"
         />
@@ -24,6 +26,7 @@
           :shipping-status="shippingStatus"
           :shipping-amount="shippingAmount"
           :shipping-error="shippingError"
+          :estimated-days="estimatedDays"
         />
       </div>
     </div>
@@ -31,15 +34,15 @@
 </template>
 
 <script>
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import axios from 'axios'
-import { shippingCountries } from '@/config/shippingCountries'
-import { OVERSEAS_CHECKOUT_ENABLED } from '@/config/store'
+import { fetchOverseasShippings } from '@/api/overseasShipping'
 import { useCart } from '@/composables/useCart'
 import { useCountryShipping } from '@/composables/useCountryShipping'
 import CheckoutForm from '@/components/checkout/CheckoutForm.vue'
 import OrderSummary from '@/components/checkout/OrderSummary.vue'
 import { apiErrorMessage } from '@/utils/apiError'
+import { NOT_SHIPPING_MESSAGE } from '@/utils/shippingQuote'
 import { buildCheckoutCustomer } from '@/utils/checkoutCustomer'
 
 export default {
@@ -48,9 +51,16 @@ export default {
     const { cart } = useCart()
     const submitting = ref(false)
     const errorMessage = ref(null)
-    const countryOptions = shippingCountries()
-    const { status: shippingStatus, amount: shippingAmount, error: shippingError, load: loadShipping } =
-      useCountryShipping()
+    const countryOptions = ref([])
+    const countriesLoading = ref(true)
+    const countriesError = ref(null)
+    const {
+      status: shippingStatus,
+      amount: shippingAmount,
+      error: shippingError,
+      estimatedDays,
+      load: loadShipping,
+    } = useCountryShipping()
 
     const form = ref({
       lastName: '',
@@ -70,7 +80,7 @@ export default {
     )
 
     const selectedCountry = computed(() =>
-      countryOptions.find((country) => country.code === form.value.countryCode) || null,
+      countryOptions.value.find((country) => country.code === form.value.countryCode) || null,
     )
 
     const grandTotal = computed(() => {
@@ -78,12 +88,30 @@ export default {
       return subtotal.value + shippingAmount.value
     })
 
+    onMounted(async () => {
+      countriesLoading.value = true
+      countriesError.value = null
+      try {
+        const rows = await fetchOverseasShippings()
+        countryOptions.value = rows
+          .filter((row) => row.status === 'quoted')
+          .map((row) => ({ code: row.countryCode, name: row.countryName }))
+      } catch (err) {
+        countryOptions.value = []
+        countriesError.value = apiErrorMessage(err, 'Could not load the country list.')
+      } finally {
+        countriesLoading.value = false
+      }
+    })
+
     const submitBlockedMessage = computed(() => {
-      if (!OVERSEAS_CHECKOUT_ENABLED) return 'We are not taking online orders yet.'
+      if (countriesLoading.value) return 'Loading countries. Please wait a moment.'
+      if (countriesError.value) return countriesError.value
+      if (!countryOptions.value.length) return NOT_SHIPPING_MESSAGE
       if (!form.value.countryCode) return 'Select a country to calculate shipping.'
       if (shippingStatus.value === 'loading') return 'Calculating shipping. Please wait a moment.'
       if (shippingStatus.value === 'unavailable') {
-        return shippingError.value || 'We cannot ship to this country yet.'
+        return shippingError.value || NOT_SHIPPING_MESSAGE
       }
       if (shippingStatus.value === 'error') return shippingError.value
       if (shippingStatus.value !== 'quoted' || shippingAmount.value == null) {
@@ -104,7 +132,6 @@ export default {
     )
 
     const submitOrder = async () => {
-      if (!OVERSEAS_CHECKOUT_ENABLED) return
       if (submitBlockedMessage.value || !selectedCountry.value) return
       if (shippingAmount.value == null) return
 
@@ -149,11 +176,14 @@ export default {
       shippingStatus,
       shippingAmount,
       shippingError,
+      estimatedDays,
       submitBlockedMessage,
       form,
       submitting,
       errorMessage,
       countryOptions,
+      countriesLoading,
+      countriesError,
       submitOrder,
     }
   },

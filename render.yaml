@@ -18,5 +18,3 @@ services:
         value: G-8108T1M9BS
       - key: VITE_GOOGLE_ADS_ID
         value: AW-18390381994
-      - key: VITE_OVERSEAS_CHECKOUT_ENABLED
-        value: "false"

@@ -7,7 +7,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test src/utils/*.test.js"
+    "test": "node --test src/utils/*.test.js src/region/*.test.js"
   },
   "dependencies": {
     "@unhead/vue": "^3.1.7",

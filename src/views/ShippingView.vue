@@ -9,9 +9,9 @@
       <section class="section">
         <h2>How shipping is charged</h2>
         <p>
-          The shop charges shipping. The rate is whatever this shop has set for your country.
-          Checkout shows that rate when you choose a country.
-          A country with no rate cannot be ordered. “Free” appears only when the rate really is zero.
+          The shop charges shipping in Japanese yen, on top of the product price.
+          Checkout shows the rate for the country you choose.
+          If we are not shipping to that country yet, the order cannot be placed.
         </p>
         <DutyNotice class="section-notice" />
       </section>
@@ -41,9 +41,9 @@
                   <tr v-for="item in shippingList" :key="item.countryCode">
                     <td>{{ item.countryName }}</td>
                     <td>
-                      <strong v-if="item.status === 'quoted' && item.amount === 0">Free</strong>
+                      <span v-if="item.status === 'quoted' && item.amount === 0">Free</span>
                       <span v-else-if="item.status === 'quoted'">{{ $money(item.amount) }}</span>
-                      <span v-else>Not available</span>
+                      <span v-else>Not shipping to this country yet</span>
                     </td>
                   </tr>
                 </template>

@@ -26,12 +26,15 @@
       <h2>Shipping address</h2>
       <div class="form-group">
         <label for="checkout-country">Country <span class="required">*</span></label>
-        <select id="checkout-country" v-model="form.countryCode" required autocomplete="country">
-          <option disabled value="">Select a country</option>
+        <select id="checkout-country" v-model="form.countryCode" required autocomplete="country" :disabled="countriesLoading || !countryOptions.length">
+          <option disabled value="">
+            {{ countriesLoading ? 'Loading countries…' : 'Select a country' }}
+          </option>
           <option v-for="opt in countryOptions" :key="opt.code" :value="opt.code">
             {{ opt.name }}
           </option>
         </select>
+        <p v-if="countriesError" class="field-hint field-hint-error">{{ countriesError }}</p>
       </div>
       <div class="form-group">
         <label for="checkout-address1">Address line 1 <span class="required">*</span></label>
@@ -92,6 +95,8 @@ export default {
     submitting: { type: Boolean, default: false },
     errorMessage: { type: String, default: null },
     countryOptions: { type: Array, default: () => [] },
+    countriesLoading: { type: Boolean, default: false },
+    countriesError: { type: String, default: null },
     submitBlockedMessage: { type: String, default: null },
   },
   emits: ['submit'],

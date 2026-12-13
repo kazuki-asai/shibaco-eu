@@ -1,9 +1,10 @@
 /**
- * ShopWorks stores the address as prefecture + address1 + address2 with no
- * separator (`Api::CheckoutsController#create_guest_customer`). Commas are
- * included here so the saved address stays readable until that changes.
- *
- * `countryCode` is sent for a future overseas checkout. The current API ignores it.
+ * ShopWorks joins prefecture + address1 + address2 with no separator.
+ * The overseas checkout example is:
+ * prefecture: "Germany, "
+ * address1: "Torstrasse 1, Berlin, 10119, "
+ * address2: ""
+ * country_code is sent on the checkout body, not inside customer.
  */
 export function buildCheckoutCustomer(form, country) {
   const street = String(form.address1 || '').trim()
@@ -19,8 +20,7 @@ export function buildCheckoutCustomer(form, country) {
     phone: String(form.phone || '').trim(),
     zip,
     prefecture: `${country.name}, `,
-    address1: extra ? `${locality}, ` : locality,
+    address1: locality ? `${locality}, ` : '',
     address2: extra,
-    countryCode: country.code,
   }
 }
