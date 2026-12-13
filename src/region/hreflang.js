@@ -22,24 +22,24 @@ function cleanPath(path) {
 }
 
 /**
- * Product ids differ between the Japan shop and the EU shop, so a product
- * detail page pairs with the Japan catalogue rather than the same numeric id.
+ * Product ids differ between shops, so a product detail page is not an
+ * alternate of the Japan catalogue. Those pages get no hreflang.
  */
 export function japanPathFor(path) {
   const clean = cleanPath(path)
-  if (clean.startsWith('/products/')) return '/products'
+  if (clean.startsWith('/products/')) return null
   return SHARED_PATHS.has(clean) ? clean : null
 }
 
 export function hreflangLinks(path) {
   const clean = cleanPath(path)
   const japanPath = japanPathFor(clean)
-  if (!japanPath && !SHARED_PATHS.has(clean)) return []
+  if (!japanPath) return []
   const enHref = `${EU_ORIGIN}${clean}`
-  const jaHref = `${JAPAN_ORIGIN}${japanPath || clean}`
+  const jaHref = `${JAPAN_ORIGIN}${japanPath}`
   return [
     { rel: 'alternate', hreflang: 'en', href: enHref },
     { rel: 'alternate', hreflang: 'ja', href: jaHref },
-    { rel: 'alternate', hreflang: 'x-default', href: jaHref },
+    { rel: 'alternate', hreflang: 'x-default', href: enHref },
   ]
 }

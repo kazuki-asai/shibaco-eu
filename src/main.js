@@ -11,7 +11,7 @@ import { applyStayFromSearch } from './region/stay'
 
 applyStayFromSearch(window.location.search, (value) => {
   document.cookie = value
-})
+}, window.location.hostname)
 
 if (readStoredConsent() === 'granted') {
   enableMeasurement()
